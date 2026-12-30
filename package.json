@@ -12,6 +12,7 @@
     "setup:dwg": "sh scripts/setup-dwg.sh"
   },
   "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
     "@fontsource-variable/inter": "^6.0.1",
     "@tarikjabiri/dxf": "^2.10.1",
     "acadrust.js": "^0.0.1",

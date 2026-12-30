@@ -9,7 +9,7 @@ const ink = '#202b39',
   line = '#dce2e8',
   pale = '#f4f7fa'
 async function font(weight) {
-  const res = await fetch('/fonts/NotoSans-' + weight + '.ttf')
+  const res = await fetch(import.meta.env.BASE_URL + 'fonts/NotoSans-' + weight + '.ttf')
   if (!res.ok) throw Error('Rapor yazı tipi yüklenemedi.')
   const data = new Uint8Array(await res.arrayBuffer())
   let binary = ''

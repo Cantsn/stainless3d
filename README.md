@@ -2,22 +2,27 @@
 
 Forma, dikdörtgen tabanlı sac parçalar için Türkçe çalışan bir tasarım ve üretim ön hazırlık uygulamasıdır. React arayüzü ve Three.js görünümü aynı parametrik modeli kullanır. Dosya çıktıları için ücretli API veya hesap gerekmez.
 
+## GitHub Pages
+
+Kaynak kodu `main` dalındadır. GitHub Pages için derlenmiş dosyalar `gh-pages` dalının kökündedir. [Pages ayarlarında](https://github.com/Cantsn/stainless3d/settings/pages) **Deploy from a branch → gh-pages → / (root) → Save** seçin. Özel depoda GitHub Pages için bunu destekleyen bir GitHub planı gerekir. Yayın adresi etkinleştirmeden sonra `https://cantsn.github.io/stainless3d/` olur.
+
+Üretim derlemesi statiktir. Görsel ve parça parametreleri tarayıcıda kalır. PDF, DXF, DWG, SVG, STL, JSON ve ZIP çıktıları tarayıcıda hazırlanır. DWG gerektiğinde bir Web Worker içinde GNU LibreDWG 0.14 WebAssembly komutu çalışır. İlgili [kaynak arşivi](public/dwg/libredwg-0.14.tar.xz), [lisans](public/dwg/COPYING.txt) ve [derleme tarifi](public/dwg/README.txt) dağıtıma dahildir.
+
 ## Kurulum
 
 Node.js 24 ve npm ile proje dizininde çalıştırın.
 
 ```sh
 npm ci
-npm run setup:dwg
 npm run build
 npm run preview -- --host 127.0.0.1 --port 3000 --strictPort
 ```
 
-Yerel kurulum adresi `http://127.0.0.1:3000`. Geliştirme için `npm run dev` kullanın. DWG için Node.js tarafındaki `/api/dwg` işleyicisi gereklidir. Salt statik bir sunucuya sadece dist klasörünü kopyalarsanız DWG ve tüm dosyaları içeren ZIP çalışmaz.
+Yerel önizleme adresi `http://127.0.0.1:3000`. Başka bir statik sunucuda da `dist` klasörünün içeriği tek başına yeterlidir. Kaynak değişikliklerinden sonra yayın için yeniden derleyip `dist` içeriğini, gizli `.nojekyll` dahil, `gh-pages` dalının köküne aktarın.
 
-- `setup:dwg` Linux üzerinde POSIX kabuğu, GCC, make, tar, xz ve sha256sum gerektirir. Resmî GNU LibreDWG 0.14 kaynak arşivinin bir npm paketinde dağıtılan kopyasını alır, özetini doğrular ve bağımsız dxf2dwg aracını .cache/bin içine derler. Alternatif olarak [GNU arşivini](https://ftp.gnu.org/gnu/libredwg/libredwg-0.14.tar.xz) .cache içine önceden koyabilirsiniz.
-- Bu araç yüklüyken çıktı DWG 2004 (AC1018) biçimindedir. Sunucu her üretimden sonra dosyayı acadrust.js ile yeniden okur ve kontur koordinatlarını ve nesne sayılarını kontrol eder. Linux kurulumu dışındaki sistemlerde dxf2dwg yoksa acadrust.js kendi DWG 2007 yazıcısını kullanır. Bu yedek yazıcıyla LibreDWG önizleme verisi için uyarı verebilir. Doğrulanmış AC1018 yolu için yukarıdaki kurulumu tercih edin.
-- Sunucu yalnızca uygulamanın ürettiği sayısal parametrelerden DXF oluşturur. Kayıtlar tarayıcının yerel deposunda saklanır. Referans görsel bellekte tutulur ve oturum yenilendiğinde silinir. Cihazlar arasında taşımak için JSON dosyasını indirip **Projelerim → JSON aç** ile yükleyin.
+Geliştirme sırasında `npm run dev` Node.js üzerindeki yerel DWG API'sini kullanır. Linux üzerinde isteğe bağlı `npm run setup:dwg` ile GNU LibreDWG 0.14 dxf2dwg (DWG 2004) derlenebilir. Bu araç yoksa geliştirme sunucusu acadrust.js DWG 2007 yazıcısını kullanır. Bu yedek yazıcıyla LibreDWG önizleme verisi için uyarı verebilir. GitHub Pages sürümü ve `npm run build` her zaman tarayıcıda çalışan DWG 2004 yazıcısını kullanır.
+
+Kayıtlar tarayıcının yerel deposunda saklanır. Referans görsel bellekte tutulur ve oturum yenilendiğinde silinir. Cihazlar arasında taşımak için JSON dosyasını indirip **Projelerim → JSON aç** ile yükleyin.
 
 ## İlk parçayı oluşturma
 
@@ -49,6 +54,6 @@ Bu sürüm genel amaçlı katı modelleme, otomatik fotoğraf rekonstrüksiyonu 
 ## Testler
 
 - `npm test` hesaplar, delikler, 16 kenar kombinasyonu, ağ kapanışı, Türkçe girdiler, DXF ve DWG geri okumasını sınar.
-- `npm run test:browser` çalışır durumdaki önizlemeyi ve Chromium'u kullanır. Örneğin `FORMA_URL=http://127.0.0.1:3000 CHROMIUM=/usr/bin/chromium npm run test:browser`. Tarayıcı testleri yeni bir profil açar.
+- `npm run test:browser` çalışır durumdaki önizlemeyi ve Chromium'u kullanır. Örneğin `FORMA_URL=http://127.0.0.1:3000 CHROMIUM=/usr/bin/chromium npm run test:browser`. Tarayıcı testleri yeni bir profil açar. Statik dağıtımda `FORMA_STATIC=1` ayrıca uygulama alt dizinindeki logo, yazı tipleri, DWG komutu ve sunucusuz ZIP akışını sınar.
 
-Noto Sans lisansı public/fonts altındadır. Bağımsız GNU LibreDWG aracı GPL-3.0 veya sonraki sürüm, acadrust.js MIT ve temel acadrust kitaplığı MPL-2.0 lisanslıdır. Derlenmiş GNU aracı kaynak paketine dahil edilmemiştir.
+Noto Sans lisansı public/fonts altındadır. Bağımsız GNU LibreDWG aracı GPL-3.0 veya sonraki sürüm, acadrust.js MIT ve temel acadrust kitaplığı MPL-2.0 lisanslıdır. WebAssembly programı ve ona karşılık gelen kaynak arşivi public/dwg altındadır.

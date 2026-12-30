@@ -113,8 +113,16 @@ export function ExportDialog({ project, close, patch }) {
         </button>
       </fieldset>
       <p className="assist">
-        CAM’de yalnızca CUT katmanını kesin. DWG ve ZIP için sayısal parametreler uygulama sunucusunda
-        işlenir. Görsel tarayıcıda kalır.
+        CAM’de yalnızca CUT katmanını kesin.{' '}
+        {import.meta.env.PROD
+          ? 'Görsel ve ölçüler tarayıcınızda işlenir.'
+          : 'DWG ve ZIP için sayısal parametreler uygulama sunucusunda işlenir. Görsel tarayıcıda kalır.'}
+        {import.meta.env.PROD && (
+          <a href={import.meta.env.BASE_URL + 'dwg/README.txt'} target="_blank" rel="noreferrer">
+            {' '}
+            LibreDWG 0.14 (GPLv3+) ve kaynak kodu
+          </a>
+        )}
       </p>
     </Modal>
   )

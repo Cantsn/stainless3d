@@ -351,7 +351,7 @@ function App() {
           <Settings2 size={21} />
         </button>
         <div className="brand">
-          <img src="/forma.svg" alt="" />
+          <img src={import.meta.env.BASE_URL + 'forma.svg'} alt="" />
           Forma
         </div>
         <div className="separator" />

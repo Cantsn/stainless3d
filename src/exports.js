@@ -47,6 +47,10 @@ export async function output(type, project, withBends = true) {
     case 'dxf':
       return strToU8((await import('./cad.js')).dxf(p, withBends))
     case 'dwg': {
+      if (import.meta.env.PROD) {
+        const { downloadDwg } = await import('./dwg-client.js')
+        return downloadDwg(p, withBends)
+      }
       const res = await fetch('/api/dwg', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

@@ -11,6 +11,14 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  const staticSite = process.env.FORMA_STATIC === '1'
+  const visited = new Set()
+  page.on('response', (res) => {
+    const path = new URL(res.url()).pathname
+    visited.add(path)
+    if (res.status() >= 400 || (staticSite && path.endsWith('/api/dwg')))
+      errors.push(res.status() + ' ' + path)
+  })
   page.setDefaultTimeout(20000)
   const input = (label) => page.getByLabel(label, { exact: true }).first()
   const click = (text) => page.getByText(text, { exact: true }).first().click()
@@ -88,6 +96,18 @@ try {
   await click('Modeli oluştur')
   await page.getByText('Üretim raporu', { exact: true }).last().click()
   await page.getByText('PDF indir').waitFor()
+  if (staticSite) {
+    const base = new URL(page.url()).pathname
+    for (const file of [
+      'forma.svg',
+      'dwg/dxf2dwg.wasm',
+      'fonts/NotoSans-Regular.ttf',
+      'fonts/NotoSans-Bold.ttf',
+    ]) {
+      assert.ok(visited.has(base + file), base + file + ' was not loaded')
+    }
+    assert.equal(sig('forma.dwg', 6), 'AC1018')
+  }
   assert.deepEqual(errors, [])
   console.log('Browser flows OK · WebGL, parameters, undo, text, sketch, photo, ZIP, projects, mobile')
 } finally {
